@@ -1,0 +1,23 @@
+lab1c bonus a
+2: maybe move the ec2 into a private subnet in the same az
+3:remove aah port in the sg for the ec2
+4:sound like we are suppose to use an endpoint instead of a nat to communicate with services
+5:L create vpc ends points
+ssm. ec2message,ssmmessages (session manager)
+cloudwatch logs
+secret manager
+kms
+6:use s3 gateway endpoint
+
+lab1cbonuca
+2: found code in 1_c terraform under bonus_a.tf 
+   security group inbound rules. get rid of the inbound rules for ssh rely on SSH. No publc DNS included in the code dont know why
+3: the user data for the todos is in the handler py. (the logs represents the cloud watch I had to google that to figure it out and logs tpically are cloud watch). Created a user_data.sh to inout the user data. remove the ssh rule interlay and use the seccion manager.
+
+4: the code for the end points are in bonus_a.tf file 
+5. added all the code just changed the names to the correct declared resoursces. no issues 
+
+
+
+
+
