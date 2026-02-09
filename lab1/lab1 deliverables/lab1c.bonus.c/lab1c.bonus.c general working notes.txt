@@ -1,0 +1,28 @@
+lab1c bonus c notes
+
+added variables to variables 98-variables.tf
+added outputs to 99-outputs.tf
+
+Had the listener it seems already in the main.tf so its there but edited out. did add the depends on certificate 
+added the aws route 53 record no notable issues.
+--dns-name travisndevops.com
+--query "HostedZones[].Id"
+
+cli verifications
+confirm hosted zone exist
+ added 
+	route53:ListHostedZonesByName action
+	route53:ListResourceRecordSets
+	acm:DescribeCertificate
+
+
+aws route53 list-hosted-zones-by-name
+--dns-name chewbacca-growl.com
+--query "HostedZones[].Id"
+	*not sure why this command worked without changing the inputs but the correct outputs were produced 
+
+aws route53 list-resource-record-sets --hosted-zone-id Z00639471QN9N8SL95CB4 --query "ResourceRecordSets[?Name=='travisndevops.com.']"
+
+aws acm describe-certificate --certificate-arn arn:aws:acm:us-east-1:390403875821:certificate/dcecfd38-2db3-4a88-a058-19bfeba43f22
+
+curl -I https://travisndevops.com
