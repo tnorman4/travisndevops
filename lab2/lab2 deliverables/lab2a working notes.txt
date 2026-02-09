@@ -1,0 +1,65 @@
+lab2a
+
+looks like we are moving our waf firewall to the front of the architecture only allowing our alb to receive information vetted by our forward defense \. While the communication of our  ec2 to database remain private nested behind the defenses mentioned earlier
+ 	
+goals to enable this 
+	waf endowment happens at cloudfront (our public facing interface)
+	DNS will point to cloudfront
+	our alb is not to be touched directly from the outside anymore 
+	alb will receive vetted traffic from was 
+	
+0)
+ the default is already us-east-1 Virginia giving me the position that cloudfront viewer certs already are in us-east-1. I did add the allias though 
+
+1)
+origin cloaking: Allow ALB inbound only from CloudFront prefix list
+#lab2_cloudfront_origin_cloaking.tf
+
+Now add/replace your ALB SG ingress:
+#lab2_cloudfront_origin_cloaking.tf
+
+Created a security group rule for the alb security group only allowing traffic from places with the determined prefix. The prefix is defined by the data entry that is specifying it is an orgin facing cloudfront ip range maintained by aws.
+
+2)
+we create resource "random_password" that uses a cryptograghic random numbers generator that will be input into the values of our http_header condition. we than lb listnenr rule that will forward traffic  that displays the condition  (our custom header that includes domain name and the random numbers values as a condition) to our target group. We than create another rule that answers unvetted traffic with our fixed response 
+	troubleshooting- error missing required provider. Trying to avoid running terraform init I attempted to create another provider block with the random but an error responding said that on was created already. After that I performed terraform init an the lates version of hashicorp/random v3.8.1... was download successfully
+
+3)
+WAF moves to CloudFront (WAFv2 scope CLOUDFRONT)
+CloudFront uses global scope Web ACLs (scope = "CLOUDFRONT").
+#lab2_cloudfront_shield_waf.tf
+
+we are adding a afv2 web acl resource this time with the scope being cloudfront. we would have to specify the region if our default was not already us-east-1. basic troubleshooting had to give some arguments their own line 
+
+4)
+before in step 2 we created the origin header that our listener will be checking for to forward the traffic. we are now configuring our cloud front distribution to distribute traffic from our alb and will than add the custom header that our listener is looking for.
+	  # TODO: students set aliases for armalab-growl.com and app.armalab-growl.com
+		delete the ${var.app_subdomain}. i do not have a sub domain
+	  # TODO: students must use ACM cert in us-east-1 for CloudFront
+		added my acm certifacte travisndevops.com to the variable
+	
+  	  # TODO: students choose cache policy / origin request policy for their app type
+		have to refers to the options in lab2b_cache_correctness.tf I chose number 1 and 3
+5)
+ this seems to be the record to point my DNS traffic t cloud front
+
+cli verifications 
+1) 
+	a)I am getting forbidden in the url but in the cli I am getting 301 moved palmately not 403
+		now getting forbidden posted results
+
+	b)getting moved 301 
+		now getting forbidden posted result
+
+^)troubleshooting 
+	added ingress vpc port 80 for vpc endpoint
+	added/unedited vpc ingress port 80 alb security group
+	inspect security group rule from alb security group
+		edited out outbound rule on alb sg
+	inspecting allow all traffic rule. looks like I been using vpc rules in conjunction with security group rules.
+	
+
+2) everything verified
+	posted results
+
+3)im not seeing any alb behavior ie (ips from my alb) I am receiving ips from my dns host listed ips and when put in the url a 503 badgateway error from cloudfrnt it looks
